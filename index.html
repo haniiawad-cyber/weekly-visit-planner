@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b5e"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon-192.png"><title>Weekly Visit Plan</title>
+<style>
+:root{--navy:#173b5e;--blue:#245d8f;--ink:#182431;--muted:#647486;--line:#d7e0e8;--bg:#f2f5f8;--green:#18794e;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}header{background:var(--navy);color:#fff;padding:18px 16px 16px}header .wrap,main{max-width:980px;margin:auto}h1{font-size:22px;margin:0 0 4px}header p{margin:0;color:#dbe7f1;font-size:13px}.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0}.btn{border:0;border-radius:9px;padding:11px 14px;font-weight:650;font-size:14px;background:var(--blue);color:#fff;cursor:pointer}.btn.secondary{background:#e5edf4;color:var(--navy)}.btn.green{background:var(--green)}.btn.red{background:#fff0ef;color:var(--red)}main{padding:0 14px 32px}.panel{background:white;border:1px solid var(--line);border-radius:13px;padding:15px;margin:14px 0;box-shadow:0 2px 8px #173b5e0b}.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:5px}.field input,.visit input,.visit select{width:100%;border:1px solid var(--line);border-radius:7px;padding:9px;font:inherit;background:white;color:var(--ink);min-width:0}.day{margin:17px 0;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}.dayhead{display:flex;align-items:center;justify-content:space-between;background:#eaf0f5;padding:11px 13px}.dayhead h2{font-size:16px;margin:0;color:var(--navy)}.dayhead small{color:var(--muted)}.tablewrap{overflow-x:auto}.visit{width:100%;border-collapse:collapse;min-width:690px}.visit th,.visit td{border-top:1px solid var(--line);padding:7px 8px;text-align:left}.visit th{font-size:12px;color:#435467;background:#f8fafc}.visit td:first-child{width:31%}.visit input[type=text]{min-width:100px}.visit input[type=time]{min-width:110px}.visit select{min-width:118px}.customer{display:flex;gap:6px;align-items:center}.customer input{flex:1}.delete{border:0;background:#fff0ef;color:var(--red);border-radius:6px;padding:7px 9px;font-weight:700;cursor:pointer}.addrow{margin:10px 12px 12px}.status{font-size:12px;color:var(--muted);margin-left:auto;align-self:center}.hint{font-size:13px;color:var(--muted);margin:4px 0 0}.footer{font-size:12px;color:var(--muted);text-align:center;padding:10px}.empty{padding:18px;text-align:center;color:var(--muted)}
+@media(max-width:620px){.fields{grid-template-columns:1fr 1fr}.fields .field:first-child{grid-column:span 2}.toolbar .btn{flex:1}.status{width:100%;margin:0}}
+@media print{body{background:white;font-size:11px}header{background:white;color:#000;padding:0 0 10px;border-bottom:2px solid #333}header p{color:#333}main{max-width:none;padding:0}.toolbar,.addrow,.delete,.no-print,.footer{display:none!important}.panel{box-shadow:none;border:0;padding:8px 0;margin:0}.day{break-inside:avoid;border:1px solid #555;margin:9px 0;border-radius:0}.dayhead{background:#eee!important;padding:5px 8px}.dayhead h2{color:#000}.visit{min-width:0;font-size:10px}.visit th,.visit td{padding:4px 5px;border-color:#777}.visit th{background:#eee!important}.visit input,.visit select{border:0;padding:1px 0;font-size:10px;appearance:none;background:transparent;color:#000}.visit input::placeholder{color:#777}.visit td:first-child{width:34%}.fields{gap:8px}.field label{color:#333}.field input{border:0;border-bottom:1px solid #777;border-radius:0;padding:2px 0}.field input::placeholder{color:#777} @page{size:A4;margin:12mm}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>Weekly Visit Plan</h1><p>Editable weekly customer visit tracker</p></div></header>
+<main>
+<section class="panel">
+ <div class="fields">
+  <div class="field"><label>AREA / TEAM</label><input id="area" value="N. LONDON" placeholder="e.g. N. LONDON"></div>
+  <div class="field"><label>FROM</label><input id="from" type="date"></div>
+  <div class="field"><label>TO</label><input id="to" type="date"></div>
+  <div class="field"><label>DATE / WEEK START</label><input id="date" type="date"></div>
+  <div class="field"><label>EMPLOYEE (OPTIONAL)</label><input id="employee" placeholder="Employee name"></div>
+  <div class="field"><label>WEEKLY NOTES</label><input id="notes" placeholder="Optional notes"></div>
+ </div>
+ <p class="hint">Changes are saved automatically in this browser on this device.</p>
+</section>
+<div class="toolbar no-print">
+ <button class="btn" onclick="saveNow()">Save plan</button>
+ <button class="btn green" onclick="printPlan()">Export / Save PDF</button>
+ <button class="btn secondary" onclick="shareWhatsApp()">Share on WhatsApp</button>
+ <button class="btn secondary" onclick="downloadBackup()">Download backup</button>
+ <button class="btn secondary" onclick="document.getElementById('restoreFile').click()">Restore backup</button>
+ <input id="restoreFile" type="file" accept="application/json" hidden onchange="restoreBackup(event)">
+ <span id="savedStatus" class="status">Not saved yet</span>
+</div>
+<div id="days"></div>
+<div class="footer">Weekly Visit Plan · Data stays in this browser unless you export or share it.</div>
+</main>
+<script>
+const initial={
+ Monday:['Deba grocery','Amir food','Kqm','Tipaza2','Fostok Halab','Istanbul organic','Saffron supermarket'],
+ Tuesday:['T.f.c Edgware','Golders green grocery','FAB RETAIL LTD (1)','Smith supply','El Sham','AYAMBRAR LIMITED'],
+ Wednesday:['Alrayan','Diyar Al Sham','Lebanese food hall','Loubnan nature','Loubnan alghali','A&H Empire','Palmyra foods','Just order'],
+ Thursday:['Sema uk','T.f.c dalston','TKS supermarket','Silverpoint ( new owner)','Rozel','Metro'],
+ Friday:['Alwan sweet','FAB RETAIL LTD (2)','VALCO WHOLESALE LTD','Memo1']
+};
+const fields=['area','from','to','date','employee','notes'];
+let plan={meta:{},days:{}};
+function blankVisit(name=''){return {name,in:'',out:'',type:'',done:''}}
+function fresh(){plan={meta:{area:'N. LONDON',from:'',to:'',date:'',employee:'',notes:''},days:{}};for(const [d,names] of Object.entries(initial))plan.days[d]=names.map(n=>blankVisit(n));}
+function load(){try{const x=JSON.parse(localStorage.getItem('weeklyVisitPlanV1'));if(x&&x.days){plan=x;for(const d of Object.keys(initial))if(!Array.isArray(plan.days[d]))plan.days[d]=initial[d].map(n=>blankVisit(n));}else fresh();}catch(e){fresh()} fields.forEach(k=>{const el=document.getElementById(k);el.value=(plan.meta&&plan.meta[k])||''});render();}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){const root=document.getElementById('days');root.innerHTML='';for(const [day,rows] of Object.entries(plan.days)){const section=document.createElement('section');section.className='day';section.innerHTML=`<div class="dayhead"><h2>${day}</h2><small>${rows.length} planned ${rows.length===1?'visit':'visits'}</small></div><div class="tablewrap"><table class="visit"><thead><tr><th>Visit Plan</th><th>In</th><th>Out</th><th>Type of visit</th><th>Done or not</th><th class="no-print">Edit</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td><div class="customer"><input aria-label="${day} customer ${i+1}" type="text" value="${esc(r.name)}" data-day="${day}" data-i="${i}" data-k="name" placeholder="Customer name"></div></td><td><input type="time" value="${esc(r.in)}" data-day="${day}" data-i="${i}" data-k="in"></td><td><input type="time" value="${esc(r.out)}" data-day="${day}" data-i="${i}" data-k="out"></td><td><input type="text" value="${esc(r.type)}" data-day="${day}" data-i="${i}" data-k="type" placeholder="Order / Sales / Follow-up"></td><td><select data-day="${day}" data-i="${i}" data-k="done"><option value="" ${r.done===''?'selected':''}>Select</option><option value="Yes" ${r.done==='Yes'?'selected':''}>Yes</option><option value="No" ${r.done==='No'?'selected':''}>No</option><option value="Rescheduled" ${r.done==='Rescheduled'?'selected':''}>Rescheduled</option></select></td><td class="no-print"><button class="delete" onclick="removeVisit('${day}',${i})" aria-label="Remove visit">×</button></td></tr>`).join('')}</tbody></table></div><button class="btn secondary addrow no-print" onclick="addVisit('${day}')">+ Add customer / visit</button>`;root.appendChild(section)}
+root.querySelectorAll('[data-k]').forEach(el=>{el.addEventListener('input',updateField);el.addEventListener('change',updateField)});}
+function updateField(e){const el=e.target;const {day,i,k}=el.dataset;plan.days[day][Number(i)][k]=el.value;scheduleSave()}
+function addVisit(day){plan.days[day].push(blankVisit());render();scheduleSave()}
+function removeVisit(day,i){if(!confirm('Remove this customer from '+day+'?'))return;plan.days[day].splice(i,1);render();scheduleSave()}
+let saveTimer;function scheduleSave(){clearTimeout(saveTimer);document.getElementById('savedStatus').textContent='Unsaved changes…';saveTimer=setTimeout(saveNow,400)}
+function saveNow(){fields.forEach(k=>plan.meta[k]=document.getElementById(k).value);try{localStorage.setItem('weeklyVisitPlanV1',JSON.stringify(plan));document.getElementById('savedStatus').textContent='Saved on this device';}catch(e){document.getElementById('savedStatus').textContent='Could not save — download a backup';}}
+fields.forEach(k=>document.getElementById(k).addEventListener('input',scheduleSave));
+function printPlan(){saveNow();window.print()}
+function summaryText(){saveNow();let lines=['Weekly Visit Plan',`Area: ${plan.meta.area||'-'}`,`From: ${plan.meta.from||'-'}  To: ${plan.meta.to||'-'}`,`Date: ${plan.meta.date||'-'}`,`Employee: ${plan.meta.employee||'-'}`,''];for(const [day,rows] of Object.entries(plan.days)){lines.push(day);for(const r of rows){if(!r.name&&!r.in&&!r.out&&!r.type&&!r.done)continue;lines.push(`• ${r.name||'Unnamed'} | In: ${r.in||'-'} | Out: ${r.out||'-'} | Type: ${r.type||'-'} | Done: ${r.done||'-'}`)}}if(plan.meta.notes)lines.push('Notes: '+plan.meta.notes);return lines.join('\n')}
+function shareWhatsApp(){const text=summaryText();const url='https://wa.me/?text='+encodeURIComponent(text+'\n\n(PDF: use Export / Save PDF, then attach the saved file in WhatsApp.)');window.open(url,'_blank','noopener')}
+function downloadBackup(){saveNow();const blob=new Blob([JSON.stringify(plan,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='weekly-visit-plan-backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restoreBackup(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const x=JSON.parse(reader.result);if(!x.days||!x.meta)throw Error();plan=x;fields.forEach(k=>document.getElementById(k).value=plan.meta[k]||'');render();saveNow();alert('Backup restored.')}catch(err){alert('This backup file is not valid.')}e.target.value=''};reader.readAsText(file)}
+if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(()=>{})); }
+load();
+</script></body></html>
